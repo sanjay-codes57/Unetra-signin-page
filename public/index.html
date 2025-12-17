@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign In/Up Form</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div class="auth-wrapper" id="authWrapper">
+        <div class="auth-form-box register-form-box">
+            <form action="#" onsubmit="handleRegister(event)">
+                <h1>Create Account</h1>
+                <div class="social-links">
+                    <a href="#" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+                    <a href="#" aria-label="Google"><i class="fab fa-google"></i></a>
+                    <a href="#" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+                </div>
+                <span>or use your email for registration</span>
+                <input type="text" id="reg-name" placeholder="Full Name" required />
+                <input type="email" id="reg-email" placeholder="Email Address" required />
+                <div class="input-group">
+                    <input type="password" id="reg-password" placeholder="Password" required />
+                    <i class="fa fa-eye toggle-password" onclick="togglePassword('reg-password', this)"></i>
+                </div>
+                <button type="submit">Sign Up</button>
+                <div class="mobile-switch">
+                    <p>Already have an account?</p>
+                    <button type="button" id="mobileLoginBtn">Sign In</button>
+                </div>
+            </form>
+        </div>
+        <div class="auth-form-box login-form-box">
+            <form action="#" onsubmit="handleLogin(event)">
+                <h1>Sign In</h1>
+                <div class="social-links">
+                    <a href="#" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+                    <a href="#" aria-label="Google"><i class="fab fa-google"></i></a>
+                    <a href="#" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+                </div>
+                <span>or use your account</span>
+                <input type="email" id="login-email" placeholder="Email Address" required />
+                <div class="input-group">
+                    <input type="password" id="login-password" placeholder="Password" required />
+                    <i class="fa fa-eye toggle-password" onclick="togglePassword('login-password', this)"></i>
+                </div>
+                <a href="#">Forgot your password?</a>
+                <button type="submit">Sign In</button>
+                <div class="mobile-switch">
+                    <p>Don't have an account?</p>
+                    <button type="button" id="mobileRegisterBtn">Sign Up</button>
+                </div>
+            </form>
+        </div>
+        <div class="slide-panel-wrapper">
+            <div class="slide-panel">
+                <div class="panel-content panel-content-left">
+                    <h1>Welcome Back!</h1>
+                    <p>Stay connected by logging in with your credentials and continue your experience</p>
+                    <button class="transparent-btn" id="loginBtn">Sign In</button>
+                </div>
+                <div class="panel-content panel-content-right">
+                    <h1>Hey There!</h1>
+                    <p>Begin your amazing journey by creating an account with us today</p>
+                    <button class="transparent-btn" id="registerBtn">Sign Up</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const registerBtn = document.getElementById('registerBtn');
+        const loginBtn = document.getElementById('loginBtn');
+        const mobileRegisterBtn = document.getElementById('mobileRegisterBtn');
+        const mobileLoginBtn = document.getElementById('mobileLoginBtn');
+        const authWrapper = document.getElementById('authWrapper');
+
+        if (registerBtn) {
+            registerBtn.addEventListener('click', () => {
+                authWrapper.classList.add("panel-active");
+            });
+        }
+
+        if (loginBtn) {
+            loginBtn.addEventListener('click', () => {
+                authWrapper.classList.remove("panel-active");
+            });
+        }
+
+        if (mobileRegisterBtn) {
+            mobileRegisterBtn.addEventListener('click', () => {
+                authWrapper.classList.add("panel-active");
+            });
+        }
+
+        if (mobileLoginBtn) {
+            mobileLoginBtn.addEventListener('click', () => {
+                authWrapper.classList.remove("panel-active");
+            });
+        }
+
+        async function handleRegister(event) {
+            event.preventDefault();
+            const nameInput = document.getElementById('reg-name');
+            const emailInput = document.getElementById('reg-email');
+            const passwordInput = document.getElementById('reg-password');
+            const form = nameInput.closest('form');
+
+            const name = nameInput.value;
+            const email = emailInput.value;
+            const password = passwordInput.value;
+
+            // Password Strength Validation logic is now handled by input event listener (setCustomValidity)
+            // We just need to check if the form is valid overall before submitting
+            if (!form.checkValidity()) {
+                form.reportValidity();
+                return;
+            }
+
+            try {
+                const response = await fetch('/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name, email, password })
+                });
+                const data = await response.json();
+                alert(data.message);
+            } catch (error) {
+                console.error('Error:', error);
+            }
+        }
+
+        async function handleLogin(event) {
+            event.preventDefault();
+            const emailInput = document.getElementById('login-email');
+            const passwordInput = document.getElementById('login-password');
+            const form = emailInput.closest('form');
+
+            if (!form.checkValidity()) {
+                form.reportValidity();
+                return;
+            }
+
+            const email = emailInput.value;
+            const password = passwordInput.value;
+
+            try {
+                const response = await fetch('/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+                const data = await response.json();
+                alert(data.message);
+            } catch (error) {
+                console.error('Error:', error);
+            }
+        }
+
+        function togglePassword(inputId, icon) {
+            const input = document.getElementById(inputId);
+            if (input.type === "password") {
+                input.type = "text";
+                icon.classList.remove("fa-eye");
+                icon.classList.add("fa-eye-slash");
+            } else {
+                input.type = "password";
+                icon.classList.remove("fa-eye-slash");
+                icon.classList.add("fa-eye");
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const regPasswordInput = document.getElementById('reg-password');
+            const strongPasswordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/;
+
+            regPasswordInput.addEventListener('input', () => {
+                if (!strongPasswordRegex.test(regPasswordInput.value)) {
+                    regPasswordInput.setCustomValidity("Password must be at least 8 characters long and include at least one uppercase letter, one lowercase letter, one number, and one special character.");
+                } else {
+                    regPasswordInput.setCustomValidity("");
+                }
+            });
+
+            const forms = document.querySelectorAll('form');
+            forms.forEach(form => {
+                const inputs = Array.from(form.querySelectorAll('input:not([type="hidden"])'));
+                inputs.forEach((input, index) => {
+                    input.addEventListener('keydown', (e) => {
+                        if (e.key === 'Enter') {
+                            // Check validity before moving to next field
+                            if (!input.checkValidity()) {
+                                input.reportValidity();
+                                e.preventDefault(); // Prevent moving focus if invalid
+                                return;
+                            }
+
+                            if (index < inputs.length - 1) {
+                                e.preventDefault();
+                                inputs[index + 1].focus();
+                            }
+                        }
+                    });
+                });
+            });
+        });
+    </script>
+</body>
+
+</html>
