@@ -22,7 +22,7 @@ A modern, responsive authentication interface built with **Node.js** and **Expre
 1.  **Clone the repository** (if applicable) or download the source code.
 2.  **Navigate to the project directory**:
     ```bash
-    cd "d:\dsa ariv\project\signin page"
+    cd "d:\project\signin page"
     ```
 3.  **Install dependencies**:
     ```bash

@@ -20,11 +20,14 @@
                     <a href="#" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
                 </div>
                 <span>or use your email for registration</span>
-                <input type="text" id="reg-name" placeholder="Full Name" required />
                 <input type="email" id="reg-email" placeholder="Email Address" required />
                 <div class="input-group">
                     <input type="password" id="reg-password" placeholder="Password" required />
                     <i class="fa fa-eye toggle-password" onclick="togglePassword('reg-password', this)"></i>
+                </div>
+                <div class="input-group">
+                    <input type="password" id="reg-confirm-password" placeholder="Confirm Password" required />
+                    <i class="fa fa-eye toggle-password" onclick="togglePassword('reg-confirm-password', this)"></i>
                 </div>
                 <button type="submit">Sign Up</button>
                 <div class="mobile-switch">
@@ -104,16 +107,24 @@
 
         async function handleRegister(event) {
             event.preventDefault();
-            const nameInput = document.getElementById('reg-name');
             const emailInput = document.getElementById('reg-email');
             const passwordInput = document.getElementById('reg-password');
-            const form = nameInput.closest('form');
+            const confirmPasswordInput = document.getElementById('reg-confirm-password');
+            const form = emailInput.closest('form');
 
-            const name = nameInput.value;
             const email = emailInput.value;
             const password = passwordInput.value;
 
-            // Password Strength Validation logic is now handled by input event listener (setCustomValidity)
+            // Validate confirm password match
+            if (password !== confirmPasswordInput.value) {
+                confirmPasswordInput.setCustomValidity("Passwords do not match");
+                confirmPasswordInput.reportValidity();
+                return;
+            } else {
+                confirmPasswordInput.setCustomValidity("");
+            }
+
+            // Password Strength Validation check (already handled by input listener, but good to be safe)
             // We just need to check if the form is valid overall before submitting
             if (!form.checkValidity()) {
                 form.reportValidity();
@@ -124,7 +135,7 @@
                 const response = await fetch('/register', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ name, email, password })
+                    body: JSON.stringify({ email, password })
                 });
                 const data = await response.json();
                 alert(data.message);
@@ -175,6 +186,7 @@
 
         document.addEventListener('DOMContentLoaded', () => {
             const regPasswordInput = document.getElementById('reg-password');
+            const regConfirmPasswordInput = document.getElementById('reg-confirm-password');
             const strongPasswordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/;
 
             regPasswordInput.addEventListener('input', () => {
@@ -182,6 +194,21 @@
                     regPasswordInput.setCustomValidity("Password must be at least 8 characters long and include at least one uppercase letter, one lowercase letter, one number, and one special character.");
                 } else {
                     regPasswordInput.setCustomValidity("");
+                }
+
+                // Re-validate match when main password changes
+                if (regConfirmPasswordInput.value && regPasswordInput.value !== regConfirmPasswordInput.value) {
+                    regConfirmPasswordInput.setCustomValidity("Passwords do not match");
+                } else {
+                    regConfirmPasswordInput.setCustomValidity("");
+                }
+            });
+
+            regConfirmPasswordInput.addEventListener('input', () => {
+                if (regPasswordInput.value !== regConfirmPasswordInput.value) {
+                    regConfirmPasswordInput.setCustomValidity("Passwords do not match");
+                } else {
+                    regConfirmPasswordInput.setCustomValidity("");
                 }
             });
 
